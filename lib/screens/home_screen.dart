@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:grade_book_tania/model/student_bk.dart';
-import 'package:grade_book_tania/screens/login_screen.dart';
+import 'package:grade_book_pamela/model/student_bk.dart';
+import 'package:grade_book_pamela/screens/login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,8 +10,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  //Array con los datos quemados para simular datos de la base
-  //este array contiene instancias de la class Student del archivo student.dart
   final List<Student> _estudiantes = [
     Student(id: '1', nombre: 'María López', nota: 9.2),
     Student(id: '2', nombre: 'Carlos Hernández', nota: 7.5),
@@ -20,26 +18,30 @@ class _HomeScreenState extends State<HomeScreen> {
     Student(id: '5', nombre: 'Cristian Portillo', nota: 6.1),
   ];
 
-  //función para manejar el logout
   void _handleLogout() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => LoginScreen()),
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
     );
   }
-  //Función helper o ayudadora para manejar los estados 
-  Color _getColorForNota(double nota) {
-    if (nota >= 9.0) return Colors.green.shade700;
-    if (nota >= 7.0) return Colors.blue.shade700;
-    if (nota >= 6.0) return Colors.orange.shade700;
-    return Colors.red.shade700;
+
+  // 💗 ahora usa tonos del tema (más consistente)
+  Color _getColorForNota(double nota, BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    if (nota >= 9.0) return colors.primary; // rosa fuerte 💗
+    if (nota >= 7.0) return colors.secondary;
+    if (nota >= 6.0) return Colors.orange;
+    return Colors.red;
   }
 
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
       appBar: AppBar(
-        title: const Text('Grade Book Tania'),
+        title: const Text('GradeBook Pamela 💗'),
         centerTitle: true,
         actions: [
           IconButton(
@@ -49,10 +51,11 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         ],
       ),
+
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
+
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Column(
@@ -61,19 +64,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   'Mis Estudiantes',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${_estudiantes.length} estudiantes registrados',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: colors.onSurfaceVariant,
+                      ),
                 ),
               ],
             ),
           ),
+
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Card(
@@ -83,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Icon(
                       Icons.analytics_outlined,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.primary,
                       size: 32,
                     ),
                     const SizedBox(width: 16),
@@ -93,22 +97,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           'Promedio General',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                                color: colors.onSurfaceVariant,
+                              ),
                         ),
                         Text(
-                          
                           (_estudiantes.fold<double>(
                                     0.0,
                                     (suma, est) => suma + est.nota,
                                   ) /
                                   _estudiantes.length)
                               .toStringAsFixed(1),
-                          style:
-                              Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colors.primary,
+                              ),
                         ),
                       ],
                     ),
@@ -128,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final estudiante = _estudiantes[index];
                 return _StudentCard(
                   estudiante: estudiante,
-                  colorNota: _getColorForNota(estudiante.nota),
+                  colorNota: _getColorForNota(estudiante.nota, context),
                 );
               },
             ),
@@ -140,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Próximamente: Agregar estudiante (Clase 3)'),
+              content: Text('Próximamente: Agregar estudiante'),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -151,7 +156,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 
 class _StudentCard extends StatelessWidget {
   final Student estudiante;
@@ -164,40 +168,40 @@ class _StudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
 
-        
         leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: colors.primaryContainer,
           child: Text(
-            estudiante.nombre[0], // Primera letra del nombre
+            estudiante.nombre[0],
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              color: colors.onPrimaryContainer,
             ),
           ),
         ),
 
-        // ─── Nombre del estudiante ───
         title: Text(
           estudiante.nombre,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
 
-        // estado de la nota (usa el getter del modelo)
         subtitle: Text(
           estudiante.estadoNota,
           style: TextStyle(color: colorNota),
         ),
 
-        // trailing es el widget al final (derecha) del ListTile.
         trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: colorNota.withValues(alpha: 0.1),
+            color: colorNota.withOpacity(0.1), // 🔥 FIX
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(

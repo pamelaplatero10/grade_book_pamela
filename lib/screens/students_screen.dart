@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:grade_book_tania/screens/login_screen.dart';
+import 'package:grade_book_pamela/screens/login_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../model/student.dart';
 import 'add_student_screen.dart';
-
 
 class StudentsScreen extends StatefulWidget {
   const StudentsScreen({super.key});
@@ -13,28 +12,10 @@ class StudentsScreen extends StatefulWidget {
 }
 
 class _StudentsScreenState extends State<StudentsScreen> {
-  // ═══════════════════════════════════════════════════════════════════
-  // ESTADO
-  // ═══════════════════════════════════════════════════════════════════
-
-  // ─── Referencia al cliente de Supabase ───
   final _supabase = Supabase.instance.client;
 
-  // ─── Lista de estudiantes (empieza vacía, se llena desde Supabase) ───
   List<Student> _estudiantes = [];
-
-  // ─── Estado de carga ───
   bool _isLoading = true;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // CICLO DE VIDA: initState()
-  // ═══════════════════════════════════════════════════════════════════
-  //
-  // 📚 initState() se ejecuta UNA VEZ cuando la pantalla se crea.
-  // Es el momento perfecto para cargar los datos iniciales.
-  //
-  // Analogía: Es como cuando abres una app y ves un spinner de carga
-  // por un momento — eso es initState() llamando a _cargarEstudiantes().
 
   @override
   void initState() {
@@ -42,41 +23,17 @@ class _StudentsScreenState extends State<StudentsScreen> {
     _cargarEstudiantes();
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // MÉTODO: _cargarEstudiantes() — READ
-  // ═══════════════════════════════════════════════════════════════════
-  //
-  // 📚 ¿Qué hace este método paso a paso?
-  //
-  // 1. Activa el spinner de carga
-  // 2. Le pide a Supabase: "dame todas las filas de la tabla estudiantes"
-  //    → Supabase traduce esto a: SELECT * FROM estudiantes ORDER BY created_at
-  // 3. Supabase responde con una lista de Maps (JSON)
-  // 4. Convertimos cada Map a un objeto Student con fromJson()
-  // 5. Guardamos la lista y desactivamos el spinner
-  //
-  // .from('estudiantes') → indica la tabla
-  // .select()            → trae todas las columnas (equivale a SELECT *)
-  // .order(...)          → ordena los resultados
-
   Future<void> _cargarEstudiantes() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // ─── Consultar Supabase ───
-      // Esto es equivalente a:
-      //   SELECT * FROM estudiantes ORDER BY created_at DESC
       final data = await _supabase
           .from('estudiantes')
           .select()
           .order('created_at', ascending: false);
 
-      // ─── Convertir JSON → objetos Student ───
-      // data es una List<Map<String, dynamic>>
-      // .map() recorre cada Map y lo convierte con fromJson()
-      // .toList() lo convierte de Iterable a List
       setState(() {
         _estudiantes = (data as List)
             .map((json) => Student.fromJson(json))
@@ -84,7 +41,6 @@ class _StudentsScreenState extends State<StudentsScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      // Si hay error (sin internet, tabla no existe, etc.)
       setState(() {
         _isLoading = false;
       });
@@ -100,47 +56,34 @@ class _StudentsScreenState extends State<StudentsScreen> {
     }
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // MÉTODO: _navegarAAgregar() — Abre la pantalla de CREATE
-  // ═══════════════════════════════════════════════════════════════════
-  //
-  // 📚 Usamos Navigator.push (no pushReplacement) porque QUEREMOS
-  // volver a esta pantalla después de agregar un estudiante.
-  //
-  // .then((resultado) => ...) se ejecuta CUANDO el usuario regresa.
-  // Si resultado es true, significa que sí agregó un estudiante,
-  // entonces recargamos la lista para mostrar el nuevo dato.
-
   Future<void> _navegarAAgregar() async {
     final resultado = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (context) => const AddStudentScreen()),
     );
 
-    // Si regresó con true → recargar la lista
     if (resultado == true) {
       _cargarEstudiantes();
     }
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // HELPER: Color según la nota
-  // ═══════════════════════════════════════════════════════════════════
-  Color _getColorForNota(double nota) {
-    if (nota >= 9.0) return Colors.green.shade700;
-    if (nota >= 7.0) return Colors.blue.shade700;
-    if (nota >= 6.0) return Colors.orange.shade700;
-    return Colors.red.shade700;
+  // 💗 colores consistentes con el tema
+  Color _getColorForNota(double nota, BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    if (nota >= 9.0) return colors.primary;
+    if (nota >= 7.0) return colors.secondary;
+    if (nota >= 6.0) return Colors.orange;
+    return Colors.red;
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // BUILD
-  // ═══════════════════════════════════════════════════════════════════
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('GradeBook'),
+        title: const Text('GradeBook Pamela 💗'),
         centerTitle: true,
         actions: [
           IconButton(
@@ -160,10 +103,10 @@ class _StudentsScreenState extends State<StudentsScreen> {
           ),
         ],
       ),
+
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ─── Encabezado ───
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Column(
@@ -172,25 +115,20 @@ class _StudentsScreenState extends State<StudentsScreen> {
                 Text(
                   'Mis Estudiantes',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${_estudiantes.length} estudiantes registrados',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: colors.onSurfaceVariant,
+                      ),
                 ),
               ],
             ),
           ),
 
-          // ─── Contenido principal ───
-          // Tres estados posibles:
-          // 1. Cargando → mostrar spinner
-          // 2. Lista vacía → mostrar mensaje
-          // 3. Con datos → mostrar la lista
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -202,10 +140,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
                             Icon(
                               Icons.school_outlined,
                               size: 64,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant
-                                  .withValues(alpha: 0.5),
+                              color: colors.onSurfaceVariant
+                                  .withOpacity(0.5), // 🔥 fix
                             ),
                             const SizedBox(height: 16),
                             Text(
@@ -214,9 +150,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
                                   .textTheme
                                   .bodyLarge
                                   ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
+                                    color: colors.onSurfaceVariant,
                                   ),
                             ),
                             const SizedBox(height: 8),
@@ -226,39 +160,37 @@ class _StudentsScreenState extends State<StudentsScreen> {
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant
-                                        .withValues(alpha: 0.7),
+                                    color: colors.onSurfaceVariant
+                                        .withOpacity(0.7),
                                   ),
                             ),
                           ],
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 20),
                         itemCount: _estudiantes.length,
                         itemBuilder: (context, index) {
                           final est = _estudiantes[index];
-                          final color = _getColorForNota(est.nota);
+                          final color =
+                              _getColorForNota(est.nota, context);
+
                           return Card(
                             margin: const EdgeInsets.only(bottom: 12),
                             child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 8),
                               leading: CircleAvatar(
-                                backgroundColor: Theme.of(context)
-                                    .colorScheme
-                                    .primaryContainer,
+                                backgroundColor:
+                                    colors.primaryContainer,
                                 child: Text(
                                   est.nombre[0].toUpperCase(),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer,
+                                    color:
+                                        colors.onPrimaryContainer,
                                   ),
                                 ),
                               ),
@@ -273,12 +205,11 @@ class _StudentsScreenState extends State<StudentsScreen> {
                               ),
                               trailing: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
+                                    horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(20),
+                                  color: color.withOpacity(0.1), // 🔥 fix
+                                  borderRadius:
+                                      BorderRadius.circular(20),
                                 ),
                                 child: Text(
                                   est.notaFormateada,
@@ -297,7 +228,6 @@ class _StudentsScreenState extends State<StudentsScreen> {
         ],
       ),
 
-      // ─── FAB: Agregar estudiante ───
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _navegarAAgregar,
         icon: const Icon(Icons.person_add_rounded),

@@ -4,21 +4,15 @@ import 'config/supabase_config.dart';
 import 'screens/login_screen.dart';
 
 Future<void> main() async {
-  // ─── Paso 1: Inicializar el binding de Flutter ───
-  // Obligatorio cuando main() es async.
-  // Le dice a Flutter: "prepárate, voy a hacer cosas async
-  // antes de mostrarte la primera pantalla."
+  // Inicializa Flutter para usar async antes de runApp
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ─── Paso 2: Conectar con Supabase ───
-  // Usa las credenciales del archivo de configuración.
-  // await = esperamos a que la conexión se establezca.
+  // Inicializa Supabase
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
   );
 
-  // ─── Paso 3: Arrancar la app  ───
   runApp(const GradeBookApp());
 }
 
@@ -28,11 +22,11 @@ class GradeBookApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'GradeBook',
+      title: 'GradeBook Pamela 💗',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1565C0),
+          seedColor: const Color(0xFFE91E63), // rosa principal 💕
           brightness: Brightness.light,
         ),
         useMaterial3: true,
